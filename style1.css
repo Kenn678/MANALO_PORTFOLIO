@@ -38,22 +38,41 @@
     background: var(--page-bg);
     color: var(--text);
     line-height: 1.6;
+     background-image:
+     radial-gradient(circle at var(--mouse-x, 20%) var(--mouse-y, 20%), rgba(56, 189, 248, 0.09), transparent 260px),
+     linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+     linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+    background-size: auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+    transition: background-color 0.35s ease, color 0.35s ease;
 }
 
  header {
     background: var(--header-bg);
+    background: color-mix(in srgb, var(--header-bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     padding: 20px 8%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
+    z-index: 100;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
+
+ header.scrolled {
+    border-bottom-color: var(--surface-border);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+ }
 
  .logo {
     color: var(--text);
     font-size: 24px;
     font-weight: bold;
+    letter-spacing: -0.5px;
 }
 
  .profile-photo {
@@ -61,19 +80,54 @@
     height: 100px;
     object-fit: cover;
     border-radius: 50%;
-    border: 4px solid var(surface-border);
+    border: 4px solid var(--surface-border);
     margin-bottom: 16px;
+    box-shadow:
+        0 0 0 8px rgba(56, 189, 248, 0.08),
+        0 12px 35px rgba(56, 189, 248, 0.24);
+    animation: profileFloat 4s ease-in-out infinite;
 }
 
- nav a {
+ @keyframes profileFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+ }
+
+nav a {
     color: var(--text);
     text-decoration: none;
     margin-left: 20px;
+    position: relative;
+    transition: color 0.2s ease;
 }
 
  nav a:hover {
     color: var(--text);
 }
+
+ nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -5px;
+        width: 100%;
+        height: 2px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.25s ease;
+}
+
+    nav a:hover,
+    nav a.active {
+        color: var(--accent);
+    }
+
+    nav a:hover::after,
+    nav a.active::after {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
 
  section {
     padding: 80px;
@@ -89,6 +143,16 @@
     .home h1 {
         font-size: 48px;
         margin-bottom: 10px;
+        background: linear-gradient(90deg, var(--text), var(--accent), var(--text));
+        background-size: 200% auto;
+        color: transparent;
+        background-clip: text;
+        -webkit-background-clip: text;
+        animation: titleShine 6s linear infinite;q
+    }
+
+    @keyframes titleShine {
+        to { background-position: 200% center; }
     }
 
     .home h2 {
@@ -109,11 +173,14 @@
         border-radius: 8px;
         font-weight: bold;
         width: fit-content;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 
     }
 
     .btn:hover {
         background: var(--accent-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(56, 189, 248, 0.24);
     }
 
     .section-title {
@@ -140,6 +207,7 @@
         padding: 25px;
         border-radius: 12px;
         border: 1px solid var(--surface-border);
+        transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     
     .card h3 {
@@ -175,6 +243,23 @@
     
     .project-content a:hover {
         color: var(--text);
+    }
+
+    .project-card {
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .project-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.16);
+    }
+
+    .project-button {
+        flex: 0 0 auto;
+        margin-top: 0;
     }
 
     .project-info {
@@ -240,12 +325,48 @@
         color: #cbd5e1;
     }
 
+    body.reveal-ready .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    body.reveal-ready .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    body.reveal-ready .skills .reveal:nth-child(2),
+    body.reveal-ready .project-container .reveal:nth-child(2) {
+        transition-delay: 0.08s;
+    }
+
+    body.reveal-ready .skills .reveal:nth-child(3),
+    body.reveal-ready .project-container .reveal:nth-child(3) {
+        transition-delay: 0.16s;
+    }
+
+    body.reveal-ready .skills .reveal:nth-child(4),
+    body.reveal-ready .project-container .reveal:nth-child(4) {
+        transition-delay: 0.24s;
+
     footer {
         text-align: center;
         padding:25px;
         background: auto;
     }
 
+       @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+    
     @media (max-width: 600px) {
         header {
         flex-direction: column;
