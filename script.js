@@ -22,3 +22,52 @@ themeToggle.addEventListener("click", () => {
   localStorage.setItem("theme", nextTheme);
   updateThemeToggle(nextTheme);
 });
+
+const header = document.querySelector("header");
+
+window.addEventListener("scroll", () => {
+  header.classList.toggle("scrolled", window.scrollY > 12);
+}, { passive: true });
+
+window.addEventListener("pointermove", (event) => {
+  document.body.style.setProperty("--mouse-x", `${event.clientX}px`);
+  document.body.style.setProperty("--mouse-y", `${event.clientY}px`);
+}, { passive: true });
+
+const revealElements = document.querySelectorAll(
+  "section .section-title, section p, .home h1, .home h2, .home .btn, .skills .card, .project-container .project-card"
+);
+
+revealElements.forEach((element) => element.classList.add("reveal"));
+document.body.classList.add("reveal-ready");
+
+const revealObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.12,
+  rootMargin: "0px 0px -40px"
+});
+
+revealElements.forEach((element) => revealObserver.observe(element));
+
+const sections = document.querySelectorAll("section[id]");
+const navLinks = document.querySelectorAll("nav a");
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+      });
+    }
+  });
+}, {
+  rootMargin: "-35% 0px -55% 0px"
+});
+
+sections.forEach((section) => sectionObserver.observe(section));
