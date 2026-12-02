@@ -72,3 +72,15 @@ const sectionObserver = new IntersectionObserver((entries) => {
 });
 
 sections.forEach((section) => sectionObserver.observe(section));
+
+document.querySelectorAll(".project-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const card = button.closest(".project-card");
+    const details = card.querySelector(".project-details");
+    const isOpen = card.classList.toggle("open");
+
+    button.setAttribute("aria-expanded", String(isOpen));
+    button.textContent = isOpen ? "Hide Details" : "View Details";
+    details.setAttribute("aria-hidden", String(!isOpen));
+  });
+});
